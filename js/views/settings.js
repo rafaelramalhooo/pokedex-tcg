@@ -1,5 +1,6 @@
 /* Tela de catálogo e ajustes, backup. */
 import {catalogCoverage} from '../catalog.js';
+import {energias30Em} from '../collection.js';
 import {DB, saveBinders, saveKV, saveSettings} from '../db.js';
 import {saveTrades} from '../trades.js';
 import {saveDecks} from '../decks.js';
@@ -62,6 +63,10 @@ export function renderSettings(){
   <p>${S.cloud.enabled?'Sua coleção já fica guardada na nuvem. O backup em arquivo é uma segunda cópia, para guardar por conta própria.':'Sua coleção e seus fichários ficam guardados só neste navegador. Exporte um arquivo de tempos em tempos para não perdê-los se limpar os dados do navegador ou trocar de computador.'}</p>
   <div class="row"><button class="btn" type="button" data-act="export">Exportar backup</button><label class="btn" style="cursor:pointer">Importar backup<input type="file" accept="application/json" id="imp" class="sr"></label></div>
  </section>
+ <section class="panel-sec"><h2>Correções de idioma</h2>
+  <p>As Energias de 30 Anos (Megaevolução Energia, nº 9 a 16) agora existem em português no catálogo. Se você as registrou como Inglês por não haver outra opção, este botão troca o idioma delas para Português, sem mexer em quantidade, acabamento nem condição.</p>
+  ${(()=>{const n=energias30Em('en').reduce((a,x)=>a+x.q,0);return `<button class="btn" type="button" data-act="fix-mee-lang" ${n?'':'disabled'}>${n?`Passar ${n} ${n===1?'cópia':'cópias'} de Inglês para Português`:'Nada a corrigir'}</button>`;})()}
+ </section>
  <section class="panel-sec"><h2>Limpeza</h2>
   <p>Apaga só o catálogo baixado (coleções e detalhes das cartas). Sua coleção e seus fichários não são tocados.</p>
   <button class="btn danger" type="button" data-act="clear-cache">Limpar catálogo baixado</button>
@@ -73,7 +78,7 @@ export function renderSettings(){
   <ul class="credits">
    <li><strong>TCGdex</strong> (tcgdex.dev): fonte principal de coleções, cartas e imagens, em português do Brasil. Projeto comunitário e aberto.</li>
    <li><strong>Limitless</strong> (limitlesstcg.com): segunda opção de <em>imagens</em>, só para cartas novas que a TCGdex ainda não publicou (hoje: Delta Reign, energias de 30 Anos e promos). As imagens são carregadas do servidor deles e não são copiadas nem guardadas por este app. Como em qualquer imagem de outro servidor, o endereço do seu navegador (IP) chega a ele. Política de privacidade: <a href="https://limitlesstcg.com/privacy" target="_blank" rel="noopener noreferrer">limitlesstcg.com/privacy</a>.</li>
-   <li><strong>Dex</strong> (dextcg.com): complemento de <em>dados</em> (nome, número, raridade, tipo e marca) de coleções ainda não publicadas na TCGdex. Esses dados são provisórios e sem ilustrador. As imagens do Dex não são usadas.</li>
+   <li><strong>Dex</strong> (dextcg.com): complemento de <em>dados</em> (nome, número, raridade, tipo e marca) de coleções ainda não publicadas na TCGdex. Esses dados são provisórios e sem ilustrador. As imagens do Dex só aparecem quando nenhuma outra fonte tem a carta.</li>
    <li><strong>pokemontcg.io</strong>: tentativa de imagem para cartas antigas, quando existir.</li>
   </ul>
   <p>Confira as licenças de dados e imagens antes de qualquer uso público ou comercial. Preços não são exibidos. Não há aconselhamento jurídico aqui.</p>

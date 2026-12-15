@@ -1313,9 +1313,25 @@ Total de cartas: 60"""
       const r={gone,fc:d.fullChecked,n:d.cards.length,a:[a.extra||false,a.illustrator,a.rarity,a.variants,a.image],b:[b.illustrator,b.variants],tgd:d.cards[0].extra||false};
       S.sets=S.sets.filter(x=>x.id!=='me06');delete S.serieOf['mee'];k.indexSets();return r;}""")
     page.unroute(re.compile(r"https://api\.tcgdex\.net/v2/pt/(sets/me06|cards/me06-00[15])$"), me06route)
-    check(r7101["gone"] and r7101["fc"] == 8 and r7101["n"] == 141 and r7101["tgd"] is False, f"v7.10.1: coleção que a TCGdex já tem troca a do complemento e descarta os detalhes antigos {r7101}")
+    check(r7101["gone"] and r7101["fc"] == 9 and r7101["n"] == 141 and r7101["tgd"] is False, f"v7.10.1: coleção que a TCGdex já tem troca a do complemento e descarta os detalhes antigos {r7101}")
     check(r7101["a"][0] is False and r7101["a"][1] == "Satoshi Ito" and r7101["a"][2] == "Comum" and r7101["a"][4] == "https://assets.tcgdex.net/pt/me/me06/001" and r7101["b"][0] == "okayamatakatoshi", f"v7.10.1: ilustradora, raridade e imagem vêm da TCGdex {r7101['a']}")
     check(r7101["a"][3] == {"normal": True, "holo": False, "reverse": True, "firstEdition": False} and r7101["b"][1]["holo"] and r7101["b"][1]["reverse"] and not r7101["b"][1]["normal"], f"v7.10.1: acabamentos conferidos valem mais que os da TCGdex {r7101['b']}")
+    # v7.10.2: acabamentos reconferidos e Energias de 30 Anos (idioma Inglês -> Português)
+    r7102 = page.evaluate("""async()=>{const x=await import('./js/extra.js');await x.loadExtra();
+      const f=id=>{const v=x.extraCard(id).variants;return (v.normal?'n':'')+(v.holo?'h':'')+(v.reverse?'r':'');};
+      return {l94:f('me06-094'),l99:f('me06-099'),l21:f('me06-021'),l75:f('me06-075'),l1:f('me06-001')};}""")
+    check(r7102["l94"] == "n" and r7102["l99"] == "n" and r7102["l21"] == "nhr" and r7102["l75"] == "nhr" and r7102["l1"] == "nr", f"v7.10.2: acabamentos conferidos do Reinado Delta {r7102}")
+    e30 = page.evaluate("""async()=>{const S=(await import('./js/state.js')).S;const c=await import('./js/collection.js');
+      const bak={...S.collection};
+      S.collection['mee-009']={s:'mee',f:{normal:{q:2,c:'NM',l:'en'}},n:''};
+      S.collection['mee-012']={s:'mee',f:{normal:{q:1,c:'NM',l:'pt'}},n:''};
+      S.collection['mee-003']={s:'mee',f:{normal:{q:1,c:'NM',l:'en'}},n:''};
+      const antes=c.energias30Em('en').reduce((a,x)=>a+x.q,0);
+      const t=c.energias30Para('en','pt');
+      const r={antes,t,e009:S.collection['mee-009'].f.normal.l,q009:S.collection['mee-009'].f.normal.q,e012:S.collection['mee-012'].f.normal.l,e003:S.collection['mee-003'].f.normal.l,depois:c.energias30Em('en').length};
+      for(const id of ['mee-009','mee-012','mee-003']){delete S.collection[id];(await import('./js/db.js')).DB.del('coll',id);}
+      return r;}""")
+    check(e30["antes"] == 2 and e30["t"] == 2 and e30["e009"] == "pt" and e30["q009"] == 2 and e30["e012"] == "pt" and e30["e003"] == "en" and e30["depois"] == 0, f"v7.10.2: Energias de 30 Anos (nº 9 a 16) passam de Inglês para Português e as demais ficam como estão {e30}")
     # ---- decks: criar lista de negociação ----
     tf = page.evaluate("""async()=>{const m=await import('./js/decks.js');const s=(await import('./js/state.js')).S;
       const own=m.ownByName();const have=own.get(m.nameKey('Carta sv02 3'))||0;
@@ -1623,7 +1639,7 @@ Total de cartas: 60"""
       const c=await k.ensureCard('mep-101');const e=await k.ensureCard('mep-Z');
       return {imgs:a.cards.map(x=>x.image||''),mimg:(b.cards.find(x=>x.id==='mep-003')||{}).image,ids:a.cards.map(x=>x.id),names:a.cards.map(x=>x.name),fc:a.fullChecked,tot:a.cardCount.total,en:a.completedFromEn,
         mn:b.cards.length,has101:b.cards.some(x=>x.id==='mep-101'),brief:s.briefs['mep-101'],card:c};}""".replace("const e=await k.ensureCard('mep-Z');", ""))
-    check(ex["ids"] == [f"zz1-{i}" for i in range(1, 6)] and ex["names"] == ["P1", "P2", "P3", "E4", "E5"] and ex["fc"] == 8 and ex["tot"] == 5 and ex["en"] is True,
+    check(ex["ids"] == [f"zz1-{i}" for i in range(1, 6)] and ex["names"] == ["P1", "P2", "P3", "E4", "E5"] and ex["fc"] == 9 and ex["tot"] == 5 and ex["en"] is True,
           f"coleção com contagem igual no português completa com o inglês {ex['ids']} {ex['names']}")
     page.route(re.compile(r"https://api\.tcgdex\.net/v2/\w+/sets/mee$"), lambda route: route.fulfill(status=200, headers={"access-control-allow-origin": "*", "content-type": "application/json"}, body=json.dumps({"id": "mee", "name": "Megaevolução Energia", "cardCount": {"official": 8, "total": 8}, "cards": [{"id": f"mee-{i:03d}", "localId": f"{i:03d}", "name": "E" + str(i)} for i in range(1, 9)]})))
     mee = page.evaluate("""async()=>{const k=await import('./js/catalog.js');const s=(await import('./js/state.js')).S;

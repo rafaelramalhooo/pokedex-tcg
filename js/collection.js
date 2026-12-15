@@ -50,6 +50,22 @@ export function saveNote(id,text){
  e.n=text;persistEntry(id);
 }
 
+/* Energias de 30 Anos (Megaevolução Energia, nº 9 a 16). Até a v7.10.1 só existiam em inglês no catálogo, então muita gente as
+   registrou como Inglês. Agora a TCGdex as tem em português; esta função troca o idioma das cópias que estão como Inglês. */
+export const ENERGIAS_30=['009','010','011','012','013','014','015','016'].map(n=>`mee-${n}`);
+export function energias30Em(lang){
+ const out=[];
+ for(const id of ENERGIAS_30){const e=S.collection[id];if(!e)continue;for(const f in e.f){const x=e.f[f];if(x&&x.q>0&&x.l===lang)out.push({id,f,q:x.q});}}
+ return out;
+}
+export function energias30Para(from,to){
+ const lst=energias30Em(from);
+ for(const {id,f} of lst)S.collection[id].f[f]={...S.collection[id].f[f],l:to};
+ new Set(lst.map(x=>x.id)).forEach(persistEntry);
+ if(lst.length)refreshAll();
+ return lst.reduce((a,x)=>a+x.q,0);
+}
+
 /* contagem por coleção */
 export const isOfficialNo=(lid,official)=>/^\d+$/.test(lid)?parseInt(lid,10)<=official:true;
 /* Padrões do Reverse (Pokébola, Energia, Liga…) de uma coleção: só contam as cartas em que a TCGdex confirma o padrão.

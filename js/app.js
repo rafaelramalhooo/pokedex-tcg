@@ -18,7 +18,7 @@ import {initCloud, onCloud, startSession} from './cloud.js';
 import {showAuth, updateAcct} from './views/auth.js';
 import {pickSave, pickSerie, pickToggle, renderPicker, viewPicker} from './views/picker.js';
 import {visibleSets} from './catalog.js';
-import {saveNote, setFin, toggleOwn} from './collection.js';
+import {energias30Em, energias30Para, saveNote, setFin, toggleOwn} from './collection.js';
 import {FM} from './constants.js';
 import {DB, saveBinders, saveSettings} from './db.js';
 import {C, H, S, refreshAll, viewCache} from './state.js';
@@ -99,6 +99,12 @@ const ACT={
  'rm-mark':t=>{S.settings.legalMarks=S.settings.legalMarks.filter(m=>m!==t.dataset.v);saveSettings();renderSettings();},
  'add-mark':()=>{const i=$('#newmark');const m=(i.value||'').trim().toUpperCase();if(m&&!S.settings.legalMarks.includes(m)){S.settings.legalMarks.push(m);S.settings.legalMarks.sort();saveSettings();}i.value='';renderSettings();},
  export:()=>exportBackup(),
+ 'fix-mee-lang':()=>{
+  const n=energias30Em('en').reduce((a,x)=>a+x.q,0);
+  if(!n){toast('Nenhuma Energia de 30 Anos está registrada como Inglês.');return;}
+  if(!confirm(`Trocar o idioma de ${n} ${n===1?'cópia':'cópias'} das Energias de 30 Anos (Megaevolução Energia, nº 9 a 16) de Inglês para Português? Quantidade, acabamento e condição não mudam.`))return;
+  const t=energias30Para('en','pt');renderSettings();toast(`${t} ${t===1?'cópia passou':'cópias passaram'} para Português.`);
+ },
  'clear-cache':async()=>{
   if(!confirm('Apagar o catálogo baixado? A coleção e os fichários ficam.'))return;
   await DB.clear('setd');await DB.clear('cards');

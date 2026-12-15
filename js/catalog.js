@@ -7,7 +7,7 @@ import {nz} from './util.js';
 import {dexImage,extraCard,isExtraId,loadExtra,mergeExtra} from './extra.js';
 
 /* Versão do formato guardado de cada coleção: ao subir, as coleções já baixadas são conferidas de novo. */
-const FULL=8;
+const FULL=9;
 export function indexSets(){
  S.setMap={};S.setIdx={};
  S.sets.forEach((s,i)=>{S.setMap[s.id]=s;S.setIdx[s.id]=i;});
